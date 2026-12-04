@@ -26,7 +26,7 @@ Velvet-Protocol/
 │   └── ui/              # HUD textures and iconography
 │
 ├── docs/                # Design specifications and documentation
-├── COLLABORATION.md     # Team task distribution, API contract, and Git workflow
+├── COLLABORATION.md     # API contract and Git workflow
 ├── .env.example         # Environment configuration template
 ├── docker-compose.yml   # Multi-container orchestration definition
 └── Makefile             # Local development automation commands
@@ -117,10 +117,6 @@ Configure the execution mode in `.env`:
 | `SARVAM_API_KEY` | string | API key for text-to-speech and voice intercom services. |
 
 ---
-
-## Team & Development Guidelines
-
-For task assignments, milestone planning, JSON interface schemas, and Git branching rules, refer to [COLLABORATION.md](COLLABORATION.md).
 
 ## License
 This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.

@@ -1,25 +1,12 @@
-# Team Collaboration & Work Breakdown
+# Team Collaboration & API Contract
 
-This document defines the team task division, module boundaries, shared data contracts, and Git workflow for **Velvet Protocol: The Nocturne Heist**.
-
----
-
-## 1. Team Allocation & Work Tracks
-
-The architecture is divided into four distinct tracks to prevent merge conflicts and allow parallel development.
-
-| Track | Focus Area | Primary Directories | Suggested Owner |
-|---|---|---|---|
-| **Track 1: State Machine & Turn Engine** | Deterministic game logic, session lifecycle, room routing | `server/game/`, `server/main.py` | Backend Engineer |
-| **Track 2: AI Brain, Guardrails & Memory** | C.O.R.V.U.S. persona, Ollama/cloud routing, DLP & ChromaDB | `server/ai/`, `server/guardrails/` | AI / LLM Engineer |
-| **Track 3: 2.5D Room Canvas & Mini-Games** | Room graphics, SVG clickable props, interactive mini-games | `client/components/canvas/`, `client/components/minigames/` | Frontend / Interactive Dev |
-| **Track 4: HUD, Whisper Deck & Dialogue Console** | Heads-up display, prompt input box, dialogue stream, modals | `client/components/hud/`, `client/components/console/` | Frontend / UI Dev |
+This document defines the shared API contract, Git workflow, and local setup checklist for **Velvet Protocol: The Nocturne Heist**.
 
 ---
 
-## 2. Shared Data Contract (API Alignment)
+## 1. Shared Data Contract (API Alignment)
 
-Both frontend and backend communicate exclusively through these schemas. Changes to this schema must be agreed upon by the team before committing.
+Frontend, backend, and AI modules communicate exclusively through these schemas. Any changes to these fields should be agreed upon before merging.
 
 ### Turn Request: `POST /api/turn`
 
@@ -60,96 +47,30 @@ Returns current session parameters, unlocked clues, active buffs, and current ro
 
 ---
 
-## 3. Detailed Work Breakdown & Milestones
+## 2. Git Collaboration Workflow
 
-### Phase 1: Foundation (Milestone 1)
-Each member builds their self-contained module using mocks for dependencies.
+1. **Always start from updated `main`:**
+   ```bash
+   git checkout main
+   git pull origin main
+   git checkout -b feature/<short-task-name>
+   ```
 
-#### Track 1: Game State Engine
-- [ ] Define Pydantic models for GameState, ThiefProfile, RoomConfig (`server/game/models.py`).
-- [ ] Implement state machine logic (`server/game/state_machine.py`):
-  - Hearts tracking (start with 2 in Rounds 1-3, permadeath in Rounds 4-5).
-  - Heat calculation (0-100%).
-  - Siren proximity increment per turn in Rounds 4-5.
-- [ ] Implement room progression map:
-  - Round 1: Wrought-Iron Gates (Room 1)
-  - Round 2: Whispering Library (2A) or Taxidermy Conservatory (2B)
-  - Round 3: Glass Atrium Vault (Room 3)
-  - Round 4: Portrait Corridor (4A) or Wine Cellar (4B)
-  - Round 5: Grand Foyer (5A) or Atrium Skylight Roof (5B)
-
-#### Track 2: AI Brain & Guardrails
-- [ ] Implement model provider router (`server/ai/provider.py`):
-  - Local default: Ollama (`qwen3.5:4b` or `qwen3:8b`).
-  - Cloud fallback: Groq or Gemini 2.5 Flash API via `MODEL_MODE` switcher.
-- [ ] Implement C.O.R.V.U.S. prompt generation with strict Pydantic JSON parser (`server/ai/boss.py`).
-- [ ] Implement pre-check filters (`server/guardrails/pre_check.py`):
-  - Thief quirk validation (e.g. 15-word cap for Hacker, asterisks for Actor, slang check for Appraiser).
-  - Banned Obsidian Hex word checker.
-- [ ] Implement Outbound DLP Censor (`server/guardrails/censor.py`) for Round 3 plain-text secret masking.
-- [ ] Integrate local embedding check (`server/ai/memory.py`) to penalize repetitive prompt injection tactics across rounds.
-
-#### Track 3: 2.5D Room Canvas & Quick-Shot Mini-Games
-- [ ] Create 2.5D layered room container with atmospheric vignette and lighting overlays.
-- [ ] Create clickable SVG hitbox component for room anomalies and props (e.g., diary, decanter, bust, chandelier).
-- [ ] Build 3-second micro-games:
-  - **Brass Tumbler Timing**: Spacebar stop when dial matches target pin.
-  - **Fusebox Relay Tap**: 5 rapid clicks within 2.5s.
-  - **Telegraph Jammer**: Needle alignment in 1 click.
-- [ ] Hook mini-game outcomes into state action dispatchers.
-
-#### Track 4: HUD, Whisper Deck & Dialogue Console
-- [ ] Build top status bar:
-  - Alibi Hearts display (animated shatter on loss).
-  - Heat Meter progress bar (color gradient: brass to crimson).
-  - Siren Proximity progress bar (turns active in Round 4).
-  - Assigned Thief avatar and quirk badge.
-- [ ] Build Whisper Deck component:
-  - "Pre" quick-fire template buttons (dynamically populated by room clues).
-  - "New" freeform prompt textarea with live word count / quirk indicators.
-  - Submit action triggering API request.
-- [ ] Build C.O.R.V.U.S. Dialogue Console:
-  - Typewriter text stream for warden responses.
-  - Glitch / redacted styling for censored text.
-  - Audio trigger hooks for voice lines / SFX.
-- [ ] Build Game Over (Busted Roast Card) and Victory (IQ Report) screens.
-
----
-
-### Phase 2: Integration (Milestone 2)
-- [ ] Connect Next.js API client (`client/lib/api.ts`) to FastAPI endpoints (`server/main.py`).
-- [ ] Wire room clickable clues to Whisper template unlocking.
-- [ ] Connect mini-game completions to guardrail disables (e.g. fusebox short-circuiting censor).
-- [ ] End-to-end playtest through Rounds 1 to 5.
-
----
-
-## 4. Git Collaboration Workflow
-
-To ensure smooth collaboration and zero branch conflicts:
-
-1. **Branch Naming Standard**:
-   - `feature/engine-<task>` (Track 1)
-   - `feature/ai-<task>` (Track 2)
-   - `feature/canvas-<task>` (Track 3)
-   - `feature/hud-<task>` (Track 4)
-
-2. **Commit Message Format**:
-   Use standard conventional commits:
-   - `feat: add thief quirk validation logic`
+2. **Commit Message Format:**
+   Use concise conventional commits:
+   - `feat: add session state transitions`
    - `fix: resolve heat calculation clamp`
-   - `ui: style whisper deck templates`
-   - `docs: update collaboration guide`
+   - `ui: style dialogue console`
+   - `docs: update game design notes`
 
-3. **Pull Request Protocol**:
+3. **Pull Request Protocol:**
    - Never push directly to `main`.
    - Open a PR from your feature branch to `main`.
-   - Ensure the app runs locally without syntax errors before requesting review.
-   - At least one peer review required for merging into `main`.
+   - Verify the app builds/runs locally without syntax errors before requesting review.
 
 ---
 
-## 5. Local Setup Checklist for Every Contributor
+## 3. Local Setup Checklist
 
 1. Clone repo:
    ```bash
