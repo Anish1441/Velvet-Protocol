@@ -1,7 +1,17 @@
-"""Velvet Protocol — FastAPI backend."""
+﻿"""Velvet Protocol — FastAPI backend."""
 
-from fastapi import FastAPI
+import sys
+from pathlib import Path
+
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+
+# Ensure imports work whether launched from repo root or inside server/.
+SERVER_DIR = Path(__file__).resolve().parent
+if str(SERVER_DIR) not in sys.path:
+    sys.path.insert(0, str(SERVER_DIR))
+
+from config import settings
 
 app = FastAPI(
     title="Velvet Protocol — Server",
@@ -11,7 +21,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=settings.allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -19,5 +29,12 @@ app.add_middleware(
 
 
 @app.get("/health")
-async def health():
-    return {"status": "alive", "warden": "C.O.R.V.U.S."}
+async def health(request: Request) -> dict[str, str | int]:
+    """Basic health probe verifying active listener port and .env config."""
+    return {
+        "status": "alive",
+        "warden": "C.O.R.V.U.S.",
+        "model_mode": settings.model_mode,
+        "port": request.url.port or settings.server_port,
+        "configured_port": settings.server_port,
+    }
